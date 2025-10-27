@@ -1,0 +1,53 @@
+# quantaSys 类与函数接口分析
+
+## 1. 类定义
+- `mutable struct quantaSys`
+  - `n::Int`：比特数，决定系统维度（2^n）。
+  - `state::Vector{ComplexF64}`：量子态向量，长度2^n，复数概率幅。
+  - `gate_toApply::Union{Nothing, Matrix{ComplexF64}}`：待应用的量子门矩阵。
+
+## 2. 构造与基本操作
+- `quantaSys(n::Int)`：构造函数，初始化为|0...0⟩态。
+- `checkValid(qs)`：检验态的归一性（概率幅模平方和为1）。
+- `showstates(qs)`：展示所有非零概率幅的基态及其幅值。
+
+## 3. 量子门相关
+- `setGate(qs, gate)`：设置待应用门，自动检验幺正性。
+- `applyGate(qs)`：将`gate_toApply`左乘到当前态。
+- 单比特门：
+  - `apply_X(qs, i)`
+  - `apply_Y(qs, i)`
+  - `apply_Z(qs, i)`
+  - `apply_H(qs, i)`
+  - `apply_random(qs, i)`：随机幺正门
+- 多比特门：
+  - `apply_CNOT(qs, i)`：第i比特控制第i+1比特
+  - `apply_CNOT_general!(qs, control, target)`：任意控制/目标位CNOT
+- 张量积：
+  - `tensor_product(A, B)`：两个矩阵的Kronecker积
+
+## 4. 测量相关
+- 全态测量：
+  - `measure(qs)`：测量整个系统，返回基态编号并坍缩态
+  - `measure_many(qs, shots)`：多次测量，统计各基态出现次数
+- 单比特测量：
+  - `measure_qubit!(qs, i)`：测量第i比特，返回0/1并坍缩态
+  - `measure_qubit_many(qs, i, shots)`：多次测量第i比特，统计0/1次数
+
+## 5. 其他辅助
+- `bin(x)`：整数转二进制字符串
+- `showgate(qs)`：完整打印当前`gate_toApply`矩阵
+
+## 6. 叹号版本（原地修改态）
+- `apply_X!`、`apply_Y!`、`apply_Z!`、`apply_H!`、`apply_random!`、`apply_CNOT!`、`applyGate!`、`measure!`
+
+## 设计优点
+- 接口清晰，单比特/多比特门均支持，测量与态展示分离。
+- 叹号版本便于原地操作，兼容Julia习惯。
+- 幺正性自动检验，安全性高。
+- 张量积与门构造灵活，便于扩展。
+
+## 可扩展性建议
+- 可增加更多门类型（如SWAP、Toffoli）。
+- 增加态向量/门矩阵的文件导入导出。
+- 增加批量统计、可视化等高级功能。
